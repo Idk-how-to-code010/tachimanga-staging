@@ -1,36 +1,32 @@
-# Arabic extensions for Tachimanga
+# Arabic Sources · مصادر عربية
 
-This public staging repository is for iPhone testing. It hosts three third-party extensions. It contains no chapters or reader data.
-
-## Add both repositories
-
-In Tachimanga, open **Browse → Extensions → Settings → Extension Repos**. Use **+** to add one URL at a time. Return to Extensions, pull down to refresh, and enable Arabic in the language filter.
-
-**MangaTime 1.6.3**
-
-~~~text
-https://raw.githubusercontent.com/Idk-how-to-code010/tachimanga-staging/main/mangatime/index.pb
-~~~
-
-**Kadr and Zenitho 1.6.1**
+One staging feed for four Arabic readers in Tachimanga. This community project hosts extensions only. Each website supplies its own catalog and pages.
 
 ~~~text
 https://raw.githubusercontent.com/Idk-how-to-code010/tachimanga-staging/main/custom/index.pb
 ~~~
 
-Install each extension from the refreshed list. Kadr and Zenitho are marked as mixed content. Their search works on titles you have browsed or a full series link pasted into the source search box. For example, try `https://kadrhub.com/series/ta` in Kadr or `https://zenitho.net/manga/one-piece` in Zenitho.
+**Already using Kadr or Zenitho?** Open **Browse → Extensions** and pull down to refresh. Install **MangaTime Test** and **Manga3asq**. Your existing URL works.
 
-MangaTime sends a chapter-view request to its site when you open a chapter. All three sources access their respective third-party sites. Device compatibility and updates are under test. Keep existing library entries and back up your library before testing changes.
+For a new installation, open **Browse → Extensions → Settings → Extension Repos → +**, add the URL above, enable Arabic and refresh Extensions.
 
-## Signatures and attribution
+## Try the sources
 
-Each index has one signing identity. Compare certificate SHA-256 fingerprints before trusting a package.
-
-| Packages | SHA-256 |
+| Source | Test |
 | --- | --- |
-| MangaTime | `9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2` |
-| Kadr and Zenitho | `907754318953c094cfe33a443cabab38f426bc217d2b1c06d351e04fa16de84b` |
+| MangaTime Test | Search for **Child of Light**, then open chapters **29.1** and **29.2** separately. |
+| Manga3asq · مانجا العاشق | Search for **One Piece**. Try chapter **1201.1** and an older chapter. |
+| Kadr | Browse first or paste `https://kadrhub.com/series/ta` into source search. |
+| Zenitho | Browse first or paste `https://zenitho.net/manga/one-piece` into source search. |
 
-MangaTime is an unchanged [Keiyoushi extension](https://github.com/keiyoushi/extensions-source/tree/820900c9c92be940a732b883646c1b0fa183b29c/src/ar/mangatime) distributed under the [Apache License 2.0](LICENSE-MangaTime). Kadr and Zenitho are independent staging builds. Each public index points to a fixed Git commit for its assets.
+MangaTime Test has a separate identity from the original MangaTime. Open the title from the test source. Existing library entries still use their original source, and reading progress stays separate. Keep your existing installation while testing. Kadr and Zenitho search loaded titles and accept direct series links. Both carry a mixed-content flag.
 
-[Asset checksums](SHA256SUMS) · [Tachimanga repository guide](https://tachimanga.app/help/guides/repositories.html)
+## Verification and credits
+
+All four builds in this feed use the same staging certificate. Its SHA-256 fingerprint is `907754318953c094cfe33a443cabab38f426bc217d2b1c06d351e04fa16de84b`.
+
+The original, separately signed MangaTime 1.6.3 remains available for existing users. Its SHA-256 certificate fingerprint is `9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2`. It sends a chapter-view request when a chapter opens. The separate MangaTime Test adapter uses read-only requests and preserves decimal chapter numbers.
+
+Thanks to Keiyoushi for the [MangaTime](https://github.com/keiyoushi/extensions-source/tree/820900c9c92be940a732b883646c1b0fa183b29c/src/ar/mangatime) and [Manga3asq](https://github.com/keiyoushi/extensions-source/tree/820900c9c92be940a732b883646c1b0fa183b29c/src/ar/manga3asq) reference implementations. The unchanged upstream MangaTime package is distributed under the [Apache License 2.0](LICENSE-MangaTime). The staging adapters are independent builds. This project is unaffiliated with the app or source websites.
+
+[Checksums](SHA256SUMS) · [Tachimanga repository guide](https://tachimanga.app/help/guides/repositories.html)
