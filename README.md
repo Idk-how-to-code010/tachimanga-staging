@@ -6,7 +6,9 @@ One staging feed for four Arabic readers in Tachimanga. This community project h
 https://raw.githubusercontent.com/Idk-how-to-code010/tachimanga-staging/main/custom/index.pb
 ~~~
 
-**Already using Kadr or Zenitho?** Open **Browse → Extensions** and pull down to refresh. Install **MangaTime Test** and **Manga3asq**. Your existing URL works.
+**Already using this feed?** Pull down to refresh **Browse → Extensions**. Update **Kadr** and **Zenitho** to **1.6.2**. Keep the same repository and library. MangaTime Test and Manga3asq are available in the same list.
+
+Kadr and Zenitho 1.6.2 handle repeated copies of the same page tag. If the site skips a page or supplies conflicting images at one position, the reader identifies the affected page.
 
 For a new installation, open **Browse → Extensions → Settings → Extension Repos → +**, add the URL above, enable Arabic and refresh Extensions.
 
