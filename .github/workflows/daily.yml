@@ -1,0 +1,66 @@
+name: Daily Arabic feed
+on:
+  schedule:
+    - cron: '0 15 * * *' # 18:00 Doha
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: arabic-feed
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Test the four signed readers
+    if: github.ref == 'refs/heads/main' && github.repository == 'Idk-how-to-code010/tachimanga-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    outputs:
+      tested: ${{ steps.readers.outputs.tested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Verify tools
+        run: bash .github/updater/tools/setup.sh
+      - name: Build the isolated test host
+        working-directory: .github/updater
+        run: |
+          echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon --max-workers=2 --console=plain hostClasspath
+      - name: Check signatures, versions, live pages and regressions
+        id: readers
+        run: node .github/updater/tools/run.mjs check
+
+  publish:
+    name: Publish verified upgrades
+    needs: verify
+    if: needs.verify.outputs.tested != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+      - name: Verify tools
+        run: bash .github/updater/tools/setup.sh
+      - name: Recheck the tested commit and publish to the existing link
+        env:
+          TESTED_COMMIT: ${{ needs.verify.outputs.tested }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://github.com/Idk-how-to-code010/tachimanga-staging.git
+          node .github/updater/tools/run.mjs publish
