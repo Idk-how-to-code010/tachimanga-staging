@@ -64,7 +64,10 @@ export function makeIndexes(commit, pins = {}) {
     });
     const index = { name, badgeLabel, signingKey, contact: { website: github }, extensionList: { extensions } };
     const path = folder + '/index.pb';
-    return { path, url: raw + 'main/' + path, index, bytes: encodeCatalog(index) };
+    const bytes = encodeCatalog(index);
+    // Preserve the original Windows gzip OS byte on Linux so the same feed always has the same SHA-256.
+    bytes[9] = 10;
+    return { path, url: raw + 'main/' + path, index, bytes };
   });
 }
 
