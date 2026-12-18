@@ -113,13 +113,15 @@ export async function checkProtobuf(protoc, bytes, decoded) {
 
 
 export const readers = ['Kadr', 'Zenitho', 'MangaTimeTest', 'Manga3asq'];
-export function checkResults(log) {
+export function checkResults(log, blocked = new Set()) {
   const lines = log.split(/\r?\n/);
   for (const reader of readers) {
     const samples = lines.filter(line => line.startsWith(reader + ' live: ') && line.includes('first image HTTP '));
     const count = reader === 'Kadr' || reader === 'MangaTimeTest' ? 2 : 1;
     assert(lines.some(line => line.startsWith(reader + ' fixture OK:')), 'Missing decimal check for ' + reader);
     assert(lines.some(line => line.startsWith(reader + ' repeated-image sample:')), 'Missing duplicate check for ' + reader);
+    // Keep the regression checks mandatory even when a previously released reader is blocked.
+    if (blocked.has(reader)) continue;
     assert(samples.length === count && !lines.some(l => l.startsWith(reader + ' live:') && l.includes('untested')),
       'Incomplete live samples for ' + reader);
     if (reader !== 'MangaTimeTest') {

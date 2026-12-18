@@ -92,7 +92,9 @@ async function verifyPair(pkg, signer, source, files) {
   return { files, versionName };
 }
 
-async function chapterChecks(pin) {
+async function chapterChecks(feed, candidates) {
+  const pin = feed.index.signingKey;
+  const blocked = new Set();
   assert(!writing);
   const classpath = (await readFile(join(ci, 'build/host.path'), 'utf8')).trim();
   const failed = [];
@@ -114,6 +116,16 @@ async function chapterChecks(pin) {
       const status = error.match(/\bHTTP [1-5][0-9]{2}\b/)?.[0];
       const part = String(err.stdout ?? '').includes('repeated-image sample:') ? 'live request' : 'offline regression';
       const context = [name, part, status, type || 'check failure'].filter(Boolean).join(' ');
+      const pkg = feed.index.extensionList.extensions.find(row => row.name.replaceAll(' ', '') === name);
+      const unchanged = candidates.get(pkg.packageName).versionName === pkg.versionName;
+      // An HTTP refusal on an unchanged Kadr installation is inconclusive. Never waive a candidate's live tests.
+      if (name === 'Kadr' && unchanged && part === 'live request' && status === 'HTTP 403' && type === 'java.io.IOException') {
+        blocked.add(name);
+        logs.push(String(err.stdout));
+        console.warn('::warning::Kadr refused live access from this runner (HTTP 403). Existing version kept. New builds must pass live checks.');
+        await summary('**Kadr live check unavailable** — HTTP 403 from this runner. The signed regression checks passed. The published version is unchanged.');
+        continue;
+      }
       console.error('::error::' + context);
       failed.push(context);
     }
@@ -122,7 +134,8 @@ async function chapterChecks(pin) {
     await summary('Review required. ' + failed.join(', ') + '. Release held.');
     throw new Error('One or more signed readers failed. See the run summary.');
   }
-  checkResults(logs.join('\n'));
+  checkResults(logs.join('\n'), blocked);
+  return blocked.size;
 }
 
 async function main() {
@@ -150,8 +163,9 @@ async function main() {
   }
   const plan = prepare(release, candidates);
   if (!writing) {
-    await chapterChecks(feed.index.signingKey);
-    if (!plan.updates.length) return summary('All four readers passed. No new signed updates.');
+    const blocked = await chapterChecks(feed, candidates);
+    await summary('All four signed regression checks passed. Live checks passed for ' + (readers.length - blocked) + ' of 4 readers.');
+    if (!plan.updates.length) return summary('No new signed updates.');
     await check(plan.finalize('1'.repeat(40)).feed);
     assert.match(source, /^[a-f0-9]{40}$/);
     await appendFile(env.GITHUB_OUTPUT, 'tested=' + source + '\n');
